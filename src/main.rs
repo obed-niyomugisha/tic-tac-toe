@@ -4,16 +4,6 @@ enum Cell {
     O,
 }
 
-impl Cell {
-    fn display(&self) -> &str {
-        match self {
-            Self::Empty => " ",
-            Self::X => "X",
-            Self::O => "O",
-        }
-    }
-}
-
 struct Game {
     cells: [[Cell; 3]; 3],
 }
@@ -30,15 +20,27 @@ impl Game {
     }
 
     fn print_board(&self) {
-        for (index, row) in self.cells.iter().enumerate() {
-            let [col0, col1, col2] = row;
+        let mut empty_cell_count = 0;
 
-            println!(
-                " {} | {} | {} ",
-                col0.display(),
-                col1.display(),
-                col2.display()
-            );
+        for (index, row) in self.cells.iter().enumerate() {
+            for (index, col) in row.iter().enumerate() {
+                let cell_fill = match col {
+                    Cell::Empty => {
+                        empty_cell_count += 1;
+                        &empty_cell_count.to_string()
+                    }
+                    Cell::O => "O",
+                    Cell::X => "X",
+                };
+
+                print!(" {} ", cell_fill);
+
+                if index != 2 {
+                    print!("|")
+                } else {
+                    println!();
+                }
+            }
 
             if index != 2 {
                 println!("---+---+---")
