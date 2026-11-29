@@ -1,3 +1,5 @@
+use colored::Colorize;
+
 enum Cell {
     Empty,
     X,
@@ -27,10 +29,10 @@ impl Game {
                 let cell_fill = match col {
                     Cell::Empty => {
                         empty_cell_count += 1;
-                        &empty_cell_count.to_string()
+                        &empty_cell_count.to_string().italic().clear()
                     }
-                    Cell::O => "O",
-                    Cell::X => "X",
+                    Cell::O => &"O".bold().blue(),
+                    Cell::X => &"X".bold().red(),
                 };
 
                 print!(" {} ", cell_fill);
