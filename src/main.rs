@@ -51,10 +51,7 @@ impl Game {
     }
 
     fn is_cell_empty(&self, pos: &(usize, usize)) -> bool {
-        match self.cells[pos.0][pos.1] {
-            Cell::Empty => true,
-            _ => false,
-        }
+        matches!(self.cells[pos.0][pos.1], Cell::Empty)
     }
 
     fn get_random_empty_cell(&self) -> (usize, usize) {
