@@ -81,19 +81,18 @@ fn main() {
         .expect("Failed to read your input!");
 
     let input = validate_input(input.trim());
-    println!("");
 
     match input {
         Ok(value) => {
             if game.is_cell_empty(&value) {
                 game.place(value, false);
-                println!("You:");
+                println!("\nYou:");
                 game.print_board();
             } else {
-                println!("The cell is already taken.")
+                println!("\nThe cell is already taken.")
             }
         }
-        Err(err) => println!("{}", err),
+        Err(err) => println!("\n{}", err),
     }
 
     game.place(game.get_random_empty_cell(), true);
