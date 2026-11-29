@@ -1,3 +1,4 @@
+use rand;
 use std::io;
 
 enum Cell {
@@ -48,14 +49,28 @@ impl Game {
         }
     }
 
-    fn place(&mut self, pos: (usize, usize)) {
-        self.cells[pos.0][pos.1] = Cell::O;
+    fn place(&mut self, pos: (usize, usize), is_machine: bool) {
+        self.cells[pos.0][pos.1] = if is_machine { Cell::X } else { Cell::O };
     }
 
     fn is_cell_empty(&self, pos: &(usize, usize)) -> bool {
         match self.cells[pos.0][pos.1] {
             Cell::Empty => true,
             _ => false,
+        }
+    }
+
+    fn get_random_empty_cell(&self) -> (usize, usize) {
+        loop {
+            let row = rand::random_range(0..3);
+            let col = rand::random_range(0..3);
+            let pos = (row, col);
+
+            if !self.is_cell_empty(&(row, col)) {
+                continue;
+            }
+
+            return pos;
         }
     }
 }
@@ -77,7 +92,8 @@ fn main() {
     match input {
         Ok(value) => {
             if game.is_cell_empty(&value) {
-                game.place(value);
+                game.place(value, false);
+                println!("You:");
                 game.print_board();
             } else {
                 println!("The cell is already taken.")
@@ -85,6 +101,11 @@ fn main() {
         }
         Err(err) => println!("{}", err),
     }
+
+    game.place(game.get_random_empty_cell(), true);
+
+    println!("\nMachine:");
+    game.print_board();
 }
 
 fn validate_input(input: &str) -> Result<(usize, usize), &str> {
