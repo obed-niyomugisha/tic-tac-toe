@@ -31,6 +31,23 @@ impl Game {
         }
     }
 
+    fn print_board(&self) {
+        for row in 0..3 {
+            let col = &self.cells[row];
+
+            println!(
+                " {} | {} | {} ",
+                col[0].display(),
+                col[1].display(),
+                col[2].display()
+            );
+
+            if row != 2 {
+                println!("---+---+---")
+            }
+        }
+    }
+
     fn place(&mut self, pos: (usize, usize)) -> bool {
         match self.cells[pos.0][pos.1] {
             Cell::Empty => {
@@ -44,7 +61,7 @@ impl Game {
 
 fn main() {
     let mut game = Game::new();
-    print_board(&game.cells);
+    game.print_board();
 
     let mut input = String::new();
     println!("\nEnter a position (0-2)(0-2):");
@@ -59,29 +76,12 @@ fn main() {
     match input {
         Ok(value) => {
             if game.place(value) {
-                print_board(&game.cells)
+                game.print_board()
             } else {
                 println!("The cell is already taken.")
             }
         }
         Err(err) => println!("{}", err),
-    }
-}
-
-fn print_board(cells: &[[Cell; 3]; 3]) {
-    for row in 0..3 {
-        let col = &cells[row];
-
-        println!(
-            " {} | {} | {} ",
-            col[0].display(),
-            col[1].display(),
-            col[2].display()
-        );
-
-        if row != 2 {
-            println!("---+---+---")
-        }
     }
 }
 
