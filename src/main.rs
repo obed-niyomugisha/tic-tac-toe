@@ -80,7 +80,7 @@ fn main() {
         .read_line(&mut input)
         .expect("Failed to read your input!");
 
-    let input = validate_input(&input.trim());
+    let input = validate_input(input.trim());
     println!("");
 
     match input {
