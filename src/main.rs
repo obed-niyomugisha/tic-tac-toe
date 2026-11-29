@@ -1,6 +1,3 @@
-use rand;
-use std::io;
-
 enum Cell {
     Empty,
     X,
@@ -8,11 +5,11 @@ enum Cell {
 }
 
 impl Cell {
-    fn display(&self) -> String {
+    fn display(&self) -> &str {
         match self {
-            Self::Empty => String::from(" "),
-            Self::X => String::from("X"),
-            Self::O => String::from("O"),
+            Self::Empty => " ",
+            Self::X => "X",
+            Self::O => "O",
         }
     }
 }
@@ -33,17 +30,17 @@ impl Game {
     }
 
     fn print_board(&self) {
-        for row in 0..3 {
-            let col = &self.cells[row];
+        for (index, row) in self.cells.iter().enumerate() {
+            let [col0, col1, col2] = row;
 
             println!(
                 " {} | {} | {} ",
-                col[0].display(),
-                col[1].display(),
-                col[2].display()
+                col0.display(),
+                col1.display(),
+                col2.display()
             );
 
-            if row != 2 {
+            if index != 2 {
                 println!("---+---+---")
             }
         }
@@ -54,10 +51,7 @@ impl Game {
     }
 
     fn is_cell_empty(&self, pos: &(usize, usize)) -> bool {
-        match self.cells[pos.0][pos.1] {
-            Cell::Empty => true,
-            _ => false,
-        }
+        matches!(self.cells[pos.0][pos.1], Cell::Empty)
     }
 
     fn get_random_empty_cell(&self) -> (usize, usize) {
@@ -82,24 +76,23 @@ fn main() {
     let mut input = String::new();
     println!("\nEnter a position (0-2)(0-2):");
 
-    io::stdin()
+    std::io::stdin()
         .read_line(&mut input)
         .expect("Failed to read your input!");
 
-    let input = validate_input(&input.trim());
-    println!("");
+    let input = validate_input(input.trim());
 
     match input {
         Ok(value) => {
             if game.is_cell_empty(&value) {
                 game.place(value, false);
-                println!("You:");
+                println!("\nYou:");
                 game.print_board();
             } else {
-                println!("The cell is already taken.")
+                println!("\nThe cell is already taken.")
             }
         }
-        Err(err) => println!("{}", err),
+        Err(err) => println!("\n{}", err),
     }
 
     game.place(game.get_random_empty_cell(), true);
