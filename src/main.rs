@@ -8,11 +8,11 @@ enum Cell {
 }
 
 impl Cell {
-    fn display(&self) -> String {
+    fn display(&self) -> &str {
         match self {
-            Self::Empty => String::from(" "),
-            Self::X => String::from("X"),
-            Self::O => String::from("O"),
+            Self::Empty => " ",
+            Self::X => "X",
+            Self::O => "O",
         }
     }
 }
@@ -34,13 +34,13 @@ impl Game {
 
     fn print_board(&self) {
         for row in 0..3 {
-            let col = &self.cells[row];
+            let [col0, col1, col2] = &self.cells[row];
 
             println!(
                 " {} | {} | {} ",
-                col[0].display(),
-                col[1].display(),
-                col[2].display()
+                col0.display(),
+                col1.display(),
+                col2.display()
             );
 
             if row != 2 {
