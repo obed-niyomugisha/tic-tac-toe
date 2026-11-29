@@ -48,12 +48,13 @@ impl Game {
         }
     }
 
-    fn place(&mut self, pos: (usize, usize)) -> bool {
+    fn place(&mut self, pos: (usize, usize)) {
+        self.cells[pos.0][pos.1] = Cell::O;
+    }
+
+    fn is_cell_empty(&self, pos: &(usize, usize)) -> bool {
         match self.cells[pos.0][pos.1] {
-            Cell::Empty => {
-                self.cells[pos.0][pos.1] = Cell::O;
-                true
-            }
+            Cell::Empty => true,
             _ => false,
         }
     }
@@ -75,8 +76,9 @@ fn main() {
 
     match input {
         Ok(value) => {
-            if game.place(value) {
-                game.print_board()
+            if game.is_cell_empty(&value) {
+                game.place(value);
+                game.print_board();
             } else {
                 println!("The cell is already taken.")
             }
