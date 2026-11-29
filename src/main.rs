@@ -30,8 +30,8 @@ impl Game {
     }
 
     fn print_board(&self) {
-        for row in 0..3 {
-            let [col0, col1, col2] = &self.cells[row];
+        for (index, row) in self.cells.iter().enumerate() {
+            let [col0, col1, col2] = row;
 
             println!(
                 " {} | {} | {} ",
@@ -40,7 +40,7 @@ impl Game {
                 col2.display()
             );
 
-            if row != 2 {
+            if index != 2 {
                 println!("---+---+---")
             }
         }
