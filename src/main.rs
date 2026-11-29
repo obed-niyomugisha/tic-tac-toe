@@ -30,10 +30,20 @@ impl Game {
             ],
         }
     }
+
+    fn place(&mut self, pos: (usize, usize)) -> bool {
+        match self.cells[pos.0][pos.1] {
+            Cell::Empty => {
+                self.cells[pos.0][pos.1] = Cell::O;
+                true
+            }
+            _ => false,
+        }
+    }
 }
 
 fn main() {
-    let game = Game::new();
+    let mut game = Game::new();
     print_board(&game.cells);
 
     let mut input = String::new();
@@ -44,7 +54,18 @@ fn main() {
         .expect("Failed to read your input!");
 
     let input = validate_input(&input.trim());
-    println!("{:?}", input);
+    println!("");
+
+    match input {
+        Ok(value) => {
+            if game.place(value) {
+                print_board(&game.cells)
+            } else {
+                println!("The cell is already taken.")
+            }
+        }
+        Err(err) => println!("{}", err),
+    }
 }
 
 fn print_board(cells: &[[Cell; 3]; 3]) {
@@ -64,12 +85,12 @@ fn print_board(cells: &[[Cell; 3]; 3]) {
     }
 }
 
-fn validate_input(input: &str) -> Result<(u8, u8), &str> {
+fn validate_input(input: &str) -> Result<(usize, usize), &str> {
     if input.chars().count() != 2 {
         return Err("Your input should be exactly 2 characters long!");
     }
 
-    match input.parse::<u8>() {
+    match input.parse::<usize>() {
         Ok(value) => {
             let num1 = if value < 10 { 0 } else { value / 10 };
             let num2 = value % 10;
