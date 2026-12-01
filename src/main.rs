@@ -50,21 +50,21 @@ impl Game {
         }
     }
 
-    fn place(&mut self, pos: (usize, usize), is_machine: bool) {
-        self.cells[pos.0][pos.1] = if is_machine { Cell::X } else { Cell::O };
+    fn human_place(&mut self, pos: (usize, usize)) {
+        self.cells[pos.0][pos.1] = Cell::O;
+    }
+
+    fn machine_place(&mut self) {
+        let pos = self.get_random_empty_cell();
+        self.cells[pos.0][pos.1] = Cell::O;
     }
 
     fn get_random_empty_cell(&self) -> (usize, usize) {
         loop {
-            let row = rand::random_range(0..3);
-            let col = rand::random_range(0..3);
-            let pos = (row, col);
-
-            if !matches!(self.cells[row][col], Cell::Empty) {
-                continue;
+            match self.validate_input(&rand::random_range(1..=9).to_string()) {
+                Ok(value) => return value,
+                Err(_) => continue,
             }
-
-            return pos;
         }
     }
 
@@ -112,11 +112,11 @@ fn main() {
 
     match input {
         Ok(value) => {
-            game.place(value, false);
+            game.human_place(value);
             println!("\nYou:");
             game.print_board();
 
-            game.place(game.get_random_empty_cell(), true);
+            game.machine_place();
             println!("\nMachine:");
             game.print_board();
         }
