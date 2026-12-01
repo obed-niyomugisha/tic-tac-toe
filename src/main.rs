@@ -54,17 +54,13 @@ impl Game {
         self.cells[pos.0][pos.1] = if is_machine { Cell::X } else { Cell::O };
     }
 
-    fn is_cell_empty(&self, pos: &(usize, usize)) -> bool {
-        matches!(self.cells[pos.0][pos.1], Cell::Empty)
-    }
-
     fn get_random_empty_cell(&self) -> (usize, usize) {
         loop {
             let row = rand::random_range(0..3);
             let col = rand::random_range(0..3);
             let pos = (row, col);
 
-            if !self.is_cell_empty(&(row, col)) {
+            if !matches!(self.cells[row][col], Cell::Empty) {
                 continue;
             }
 
@@ -82,11 +78,11 @@ impl Game {
                     for (col_index, cell) in cells.iter().enumerate() {
                         if matches!(cell, Cell::Empty) {
                             counter += 1;
-                        }
 
-                        if counter == value {
-                            result = Some((row_index, col_index));
-                            break;
+                            if counter == value {
+                                result = Some((row_index, col_index));
+                                break;
+                            }
                         }
                     }
                 }
@@ -116,13 +112,9 @@ fn main() {
 
     match input {
         Ok(value) => {
-            if game.is_cell_empty(&value) {
-                game.place(value, false);
-                println!("\nYou:");
-                game.print_board();
-            } else {
-                println!("\nThe cell is already taken.")
-            }
+            game.place(value, false);
+            println!("\nYou:");
+            game.print_board();
         }
         Err(err) => println!("\n{}", err),
     }
