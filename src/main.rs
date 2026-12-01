@@ -1,5 +1,6 @@
 use colored::Colorize;
 
+#[derive(Copy, Clone)]
 enum Cell {
     Empty,
     X,
@@ -13,11 +14,7 @@ struct Game {
 impl Game {
     fn new() -> Self {
         Self {
-            cells: [
-                [Cell::O, Cell::Empty, Cell::X],
-                [Cell::Empty, Cell::O, Cell::Empty],
-                [Cell::Empty, Cell::X, Cell::X],
-            ],
+            cells: [[Cell::Empty; 3]; 3],
         }
     }
 
@@ -56,7 +53,7 @@ impl Game {
 
     fn machine_place(&mut self) {
         let pos = self.get_random_empty_cell();
-        self.cells[pos.0][pos.1] = Cell::O;
+        self.cells[pos.0][pos.1] = Cell::X;
     }
 
     fn get_random_empty_cell(&self) -> (usize, usize) {
