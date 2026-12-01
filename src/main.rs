@@ -71,6 +71,34 @@ impl Game {
             return pos;
         }
     }
+
+    fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
+        match input.parse::<usize>() {
+            Ok(value) => {
+                let mut counter = 0;
+                let mut result: Option<(usize, usize)> = None;
+
+                for (row_index, cells) in self.cells.iter().enumerate() {
+                    for (col_index, cell) in cells.iter().enumerate() {
+                        if matches!(cell, Cell::Empty) {
+                            counter += 1;
+                        }
+
+                        if counter == value {
+                            result = Some((row_index, col_index));
+                            break;
+                        }
+                    }
+                }
+
+                match result {
+                    Some(value) => Ok(value),
+                    None => Err("Cell not found."),
+                }
+            }
+            Err(_) => Err("Your input should be a valid number."),
+        }
+    }
 }
 
 fn main() {
@@ -78,13 +106,13 @@ fn main() {
     game.print_board();
 
     let mut input = String::new();
-    println!("\nEnter a position (0-2)(0-2):");
+    println!("\nEnter a position:");
 
     std::io::stdin()
         .read_line(&mut input)
         .expect("Failed to read your input!");
 
-    let input = validate_input(input.trim());
+    let input = game.validate_input(input.trim());
 
     match input {
         Ok(value) => {
@@ -103,24 +131,4 @@ fn main() {
 
     println!("\nMachine:");
     game.print_board();
-}
-
-fn validate_input(input: &str) -> Result<(usize, usize), &str> {
-    if input.chars().count() != 2 {
-        return Err("Your input should be exactly 2 characters long!");
-    }
-
-    match input.parse::<usize>() {
-        Ok(value) => {
-            let num1 = if value < 10 { 0 } else { value / 10 };
-            let num2 = value % 10;
-
-            if num1 > 2 || num2 > 2 {
-                return Err("The value range should be 0-2");
-            }
-
-            Ok((num1, num2))
-        }
-        Err(_) => Err("Your input should be a number. For example 01!"),
-    }
 }
