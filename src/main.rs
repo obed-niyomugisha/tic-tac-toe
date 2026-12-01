@@ -92,7 +92,7 @@ impl Game {
                     None => Err("Cell not found."),
                 }
             }
-            Err(_) => Err("Your input should be a valid number."),
+            Err(_) => Err("Your input should be a valid positive number."),
         }
     }
 }
@@ -115,12 +115,11 @@ fn main() {
             game.place(value, false);
             println!("\nYou:");
             game.print_board();
+
+            game.place(game.get_random_empty_cell(), true);
+            println!("\nMachine:");
+            game.print_board();
         }
         Err(err) => println!("\n{}", err),
     }
-
-    game.place(game.get_random_empty_cell(), true);
-
-    println!("\nMachine:");
-    game.print_board();
 }
