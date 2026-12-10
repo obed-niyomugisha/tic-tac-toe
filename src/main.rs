@@ -19,14 +19,12 @@ impl Game {
     }
 
     fn print_board(&self) {
-        let mut empty_cell_count = 0;
-
-        for (index, row) in self.cells.iter().enumerate() {
-            for (index, col) in row.iter().enumerate() {
+        for (row_index, row) in self.cells.iter().enumerate() {
+            for (col_index, col) in row.iter().enumerate() {
                 let cell_fill = match col {
                     Cell::Empty => {
-                        empty_cell_count += 1;
-                        &empty_cell_count.to_string().italic().clear()
+                        let pos = (3 * row_index) + 1 + col_index;
+                        &pos.to_string().italic().clear()
                     }
                     Cell::O => &"O".bold().blue(),
                     Cell::X => &"X".bold().red(),
@@ -34,14 +32,14 @@ impl Game {
 
                 print!(" {} ", cell_fill);
 
-                if index != 2 {
+                if col_index != 2 {
                     print!("|")
                 } else {
                     println!();
                 }
             }
 
-            if index != 2 {
+            if row_index != 2 {
                 println!("---+---+---")
             }
         }
@@ -68,25 +66,13 @@ impl Game {
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
         match input.parse::<usize>() {
             Ok(value) => {
-                let mut counter = 0;
-                let mut result: Option<(usize, usize)> = None;
+                let row_index = (value - 1) / 3;
+                let col_index = (value - 1) % 3;
 
-                for (row_index, cells) in self.cells.iter().enumerate() {
-                    for (col_index, cell) in cells.iter().enumerate() {
-                        if matches!(cell, Cell::Empty) {
-                            counter += 1;
-
-                            if counter == value {
-                                result = Some((row_index, col_index));
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                match result {
-                    Some(value) => Ok(value),
-                    None => Err("Cell not found."),
+                if matches!(self.cells[row_index][col_index], Cell::Empty) {
+                    return Ok((row_index, col_index));
+                } else {
+                    return Err("Cell not found, or alredy occupied");
                 }
             }
             Err(_) => Err("Your input should be a valid positive number."),
