@@ -66,6 +66,10 @@ impl Game {
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
         match input.parse::<usize>() {
             Ok(value) => {
+                if value < 1 || value > 9 {
+                    return Err("Your input should be in range: 1-9");
+                }
+
                 let row_index = (value - 1) / 3;
                 let col_index = (value - 1) % 3;
 
