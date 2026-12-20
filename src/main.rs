@@ -63,6 +63,18 @@ impl Game {
         }
     }
 
+    fn is_board_full(&self) -> bool {
+        for row in self.cells.iter() {
+            for cell in row.iter() {
+                if matches!(cell, Cell::Empty) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
         match input.parse::<usize>() {
             Ok(value) => {
@@ -88,25 +100,32 @@ fn main() {
     let mut game = Game::new();
     game.print_board();
 
-    let mut input = String::new();
-    println!("\nEnter a position:");
+    loop {
+        let mut input = String::new();
+        println!("\nEnter a position:");
 
-    std::io::stdin()
-        .read_line(&mut input)
-        .expect("Failed to read your input!");
+        std::io::stdin()
+            .read_line(&mut input)
+            .expect("Failed to read your input!");
 
-    let input = game.validate_input(input.trim());
+        let input = game.validate_input(input.trim());
 
-    match input {
-        Ok(value) => {
-            game.human_place(value);
-            println!("\nYou:");
-            game.print_board();
+        match input {
+            Ok(value) => {
+                game.human_place(value);
 
-            game.machine_place();
-            println!("\nMachine:");
-            game.print_board();
+                if game.is_board_full() {
+                    println!("\nThat's a draw!\n");
+                    game.print_board();
+                    break;
+                }
+
+                game.machine_place();
+
+                println!();
+                game.print_board();
+            }
+            Err(err) => println!("\n{}", err),
         }
-        Err(err) => println!("\n{}", err),
     }
 }
