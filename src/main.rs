@@ -76,85 +76,60 @@ impl Game {
     }
 
     fn winner(&self) -> bool {
-        for row in self.cells {
-            let mut product = 1;
+        for index in 0..3 {
+            let mut row_product = 1;
+            let mut column_product = 1;
 
-            for cell in row {
-                product *= match cell {
+            for cell_index in 0..3 {
+                row_product *= match self.cells[index][cell_index] {
                     Cell::Empty => 0,
                     Cell::O => 2,
                     Cell::X => 3,
-                }
+                };
+
+                column_product *= match self.cells[cell_index][index] {
+                    Cell::Empty => 0,
+                    Cell::O => 2,
+                    Cell::X => 3,
+                };
             }
 
-            if product == 8 || product == 27 {
+            if row_product == 8 || row_product == 27 {
                 return true;
-            } else {
-                continue;
-            }
-        }
-
-        for col_index in 0..3 {
-            let mut product = 1;
-
-            for index in 0..3 {
-                product *= match self.cells[index][col_index] {
-                    Cell::Empty => 0,
-                    Cell::O => 2,
-                    Cell::X => 3,
-                }
             }
 
-            if product == 8 || product == 27 {
+            if column_product == 8 || column_product == 27 {
                 return true;
-            } else {
-                continue;
             }
         }
 
-        let mut product = 1;
+        let mut diagonal_product = 1;
+        let mut other_diagonal_product = 1;
 
-        for row_index in 0..3 {
-            for col_index in 0..3 {
-                if row_index != col_index {
-                    continue;
-                }
+        for index in 0..3 {
+            diagonal_product *= match self.cells[index][index] {
+                Cell::Empty => 0,
+                Cell::O => 2,
+                Cell::X => 3,
+            };
 
-                product *= match self.cells[row_index][col_index] {
-                    Cell::Empty => 0,
-                    Cell::O => 2,
-                    Cell::X => 3,
-                }
-            }
+            other_diagonal_product *= match self.cells[index][2 - index] {
+                Cell::Empty => 0,
+                Cell::O => 2,
+                Cell::X => 3,
+            };
         }
 
-        if product == 8 || product == 27 {
-            return true;
-        }
-
-        let mut product = 1;
-
-        for row_index in 0..3 {
-            for col_index in 0..3 {
-                if row_index + col_index != 2 {
-                    continue;
-                }
-
-                product *= match self.cells[row_index][col_index] {
-                    Cell::Empty => 0,
-                    Cell::O => 2,
-                    Cell::X => 3,
-                }
-            }
-        }
-
-        product == 8 || product == 27
+        diagonal_product == 8
+            || diagonal_product == 27
+            || other_diagonal_product == 8
+            || other_diagonal_product == 27
     }
 
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
         match input.parse::<usize>() {
             Ok(value) => {
-                if value < 1 || value > 9 {
+                if !(1..=9).contains(&value) {
                     return Err("Your input should be in range: 1-9");
                 }
 
@@ -162,9 +137,9 @@ impl Game {
                 let col_index = (value - 1) % 3;
 
                 if matches!(self.cells[row_index][col_index], Cell::Empty) {
-                    return Ok((row_index, col_index));
+                    Ok((row_index, col_index))
                 } else {
-                    return Err("Cell not found, or alredy occupied");
+                    Err("Cell not found, or alredy occupied")
                 }
             }
             Err(_) => Err("Your input should be a valid positive number."),
@@ -206,6 +181,12 @@ fn main() {
 
                 if game.winner() {
                     println!("\nMachine won!\n");
+                    game.print_board();
+                    break;
+                }
+
+                if game.is_board_full() {
+                    println!("\nThat's a draw!\n");
                     game.print_board();
                     break;
                 }
