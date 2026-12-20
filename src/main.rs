@@ -148,11 +148,7 @@ impl Game {
             }
         }
 
-        if product == 8 || product == 27 {
-            return true;
-        }
-
-        false
+        product == 8 || product == 27
     }
 
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
