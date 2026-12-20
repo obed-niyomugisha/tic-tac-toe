@@ -75,6 +75,86 @@ impl Game {
         return true;
     }
 
+    fn winner(&self) -> bool {
+        for index in 0..3 {
+            let mut product = 1;
+
+            for cell in self.cells[index] {
+                product *= match cell {
+                    Cell::Empty => 0,
+                    Cell::O => 2,
+                    Cell::X => 3,
+                }
+            }
+
+            if product == 8 || product == 27 {
+                return true;
+            } else {
+                continue;
+            }
+        }
+
+        for col_index in 0..3 {
+            let mut product = 1;
+
+            for index in 0..3 {
+                product *= match self.cells[index][col_index] {
+                    Cell::Empty => 0,
+                    Cell::O => 2,
+                    Cell::X => 3,
+                }
+            }
+
+            if product == 8 || product == 27 {
+                return true;
+            } else {
+                continue;
+            }
+        }
+
+        let mut product = 1;
+
+        for row_index in 0..3 {
+            for col_index in 0..3 {
+                if row_index != col_index {
+                    continue;
+                }
+
+                product *= match self.cells[row_index][col_index] {
+                    Cell::Empty => 0,
+                    Cell::O => 2,
+                    Cell::X => 3,
+                }
+            }
+        }
+
+        if product == 8 || product == 27 {
+            return true;
+        }
+
+        let mut product = 1;
+
+        for row_index in 0..3 {
+            for col_index in 0..3 {
+                if row_index + col_index != 2 {
+                    continue;
+                }
+
+                product *= match self.cells[row_index][col_index] {
+                    Cell::Empty => 0,
+                    Cell::O => 2,
+                    Cell::X => 3,
+                }
+            }
+        }
+
+        if product == 8 || product == 27 {
+            return true;
+        }
+
+        return false;
+    }
+
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
         match input.parse::<usize>() {
             Ok(value) => {
@@ -114,6 +194,12 @@ fn main() {
             Ok(value) => {
                 game.human_place(value);
 
+                if game.winner() {
+                    println!("\nYou won!\n");
+                    game.print_board();
+                    break;
+                }
+
                 if game.is_board_full() {
                     println!("\nThat's a draw!\n");
                     game.print_board();
@@ -121,6 +207,12 @@ fn main() {
                 }
 
                 game.machine_place();
+
+                if game.winner() {
+                    println!("\nMachine won!\n");
+                    game.print_board();
+                    break;
+                }
 
                 println!();
                 game.print_board();
