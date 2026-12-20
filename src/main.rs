@@ -76,10 +76,10 @@ impl Game {
     }
 
     fn winner(&self) -> bool {
-        for index in 0..3 {
+        for row in self.cells {
             let mut product = 1;
 
-            for cell in self.cells[index] {
+            for cell in row {
                 product *= match cell {
                     Cell::Empty => 0,
                     Cell::O => 2,
