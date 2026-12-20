@@ -72,7 +72,7 @@ impl Game {
             }
         }
 
-        return true;
+        true
     }
 
     fn winner(&self) -> bool {
@@ -152,7 +152,7 @@ impl Game {
             return true;
         }
 
-        return false;
+        false
     }
 
     fn validate_input(&self, input: &str) -> Result<(usize, usize), &str> {
